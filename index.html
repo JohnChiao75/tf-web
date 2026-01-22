@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TouchFish - 局域网聊天解决方案</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #4c9bf0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --gray-color: #6c757d;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --border-radius: 8px;
+            --box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            background-color: #f5f7ff;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 导航栏样式 */
+        header {
+            background-color: white;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-left: 30px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark-color);
+            font-weight: 600;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .nav-links a.active {
+            color: var(--primary-color);
+        }
+
+        .nav-links a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--primary-color);
+            border-radius: 3px;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--dark-color);
+            cursor: pointer;
+        }
+
+        /* 主内容区域 */
+        .main-content {
+            padding: 60px 0;
+            min-height: calc(100vh - 200px);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* 主页样式 */
+        .hero {
+            text-align: center;
+            padding: 60px 0;
+            background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            color: white;
+            border-radius: var(--border-radius);
+            margin-bottom: 60px;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            opacity: 0.9;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background-color: #4c94f0;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .cta-button:hover {
+            background-color: #3ab8d8;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .warning-banner {
+            background-color: rgba(243, 156, 18, 0.1);
+            border-left: 5px solid var(--warning-color);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 40px;
+        }
+
+        .warning-banner h3 {
+            color: var(--warning-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .warning-banner h3 i {
+            margin-right: 10px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .feature-card {
+            background-color: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-card i {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+
+        /* 下载页面样式 */
+        .download-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .download-card {
+            background-color: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            text-align: center;
+        }
+
+        .download-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+        }
+
+        .download-card i {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .download-card ul {
+            text-align: left;
+            margin: 20px 0;
+            padding-left: 20px;
+        }
+
+        .download-card ul li {
+            margin-bottom: 10px;
+        }
+
+        .os-requirements {
+            margin-bottom: 60px;
+        }
+
+        .os-requirements h2 {
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--secondary-color);
+        }
+
+        .os-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .os-card {
+            background-color: white;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .os-card h3 {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+        }
+
+        .os-card h3 i {
+            margin-right: 10px;
+        }
+
+        /* 发行版生态列表样式 */
+        .versions-section {
+            margin-bottom: 60px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .section-header h2 {
+            color: var(--secondary-color);
+            margin: 0;
+        }
+
+        .platform-filter {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .platform-filter label {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            width: 20px;
+            height: 20px;
+            margin-top: 5px;
+        }
+
+
+        .platform-info {
+            background-color: rgba(76, 201, 240, 0.1);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .platform-info i {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+        }
+
+        .version-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .version-item {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .version-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .version-item-header:hover {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .version-item-header.active {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+
+        .version-main-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .version-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--secondary-color);
+        }
+
+        .version-author {
+            color: var(--gray-color);
+            font-size: 0.95rem;
+        }
+
+        .version-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .version-support {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .supported {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--success-color);
+        }
+
+        .not-supported {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--danger-color);
+        }
+
+        .unknown {
+            background-color: rgba(108, 117, 125, 0.2);
+            color: var(--gray-color);
+        }
+
+        .version-details {
+            padding: 0 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+
+        .version-details.active {
+            padding: 20px;
+            max-height: 500px;
+            border-top: 1px solid #eee;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .detail-item {
+            margin-bottom: 10px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            color: var(--gray-color);
+        }
+
+        .platform-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .platform-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary-color);
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .platform-tag.requires-compile {
+            background-color: rgba(243, 156, 18, 0.1);
+            color: var(--warning-color);
+        }
+
+        .download-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .download-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .download-link:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .download-link.secondary {
+            background-color: var(--gray-color);
+        }
+
+        .download-link.secondary:hover {
+            background-color: #5a6268;
+        }
+
+        /* 页脚样式 */
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 50px 0 20px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--accent-color);
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-section a {
+            color: #ddd;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            font-size: 1.2rem;
+            transition: var(--transition);
+        }
+
+        .social-links a:hover {
+            background-color: var(--accent-color);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 992px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .version-item-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .version-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background-color: white;
+                flex-direction: column;
+                box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+                padding: 20px 0;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links li {
+                margin: 0;
+                text-align: center;
+                padding: 15px 0;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .platform-filter {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero {
+                padding: 40px 20px;
+            }
+
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .feature-card, .download-card, .os-card {
+                padding: 20px;
+            }
+
+            .version-main-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="#" class="logo">
+                    <i class="fas fa-fish"></i> TouchFish
+                </a>
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="#home" class="nav-link active" data-page="home">主页</a></li>
+                    <li><a href="#download" class="nav-link" data-page="download">下载</a></li>
+                    <li><a href="https://github.com/2044-space-elevator/TouchFish" target="_blank">GitHub <i class="fas fa-external-link-alt"></i></a></li>
+                    <li><a href="https://github.com/2044-space-elevator/TouchFish/blob/main/CONTRIBUTING.md" target="_blank">贡献指南 <i class="fas fa-external-link-alt"></i></a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="main-content">
+        <div class="container">
+            <!-- 主页 -->
+            <section id="home-page" class="page active">
+                <div class="hero">
+                    <h1>TouchFish v4</h1>
+                    <p>现代化的局域网聊天解决方案，简洁高效，安全可靠。专为团队、教育环境和小型组织设计。</p>
+                    <a href="#download" class="cta-button" id="goToDownload">
+                        <i class="fas fa-download"></i> 立即下载
+                    </a>
+                </div>
+
+                <div class="warning-banner">
+                    <h3><i class="fas fa-exclamation-triangle"></i> 重要版本通知</h3>
+                    <p><strong>TouchFish v4 版本不再向前兼容 v1 - v3。</strong> 如果您正在使用旧版本，请注意升级后的兼容性问题。</p>
+                </div>
+
+                <div class="features">
+                    <div class="feature-card">
+                        <i class="fas fa-network-wired"></i>
+                        <h3>局域网通信</h3>
+                        <p>无需互联网连接，基于局域网的安全通信，保护您的隐私和数据安全。</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-code-branch"></i>
+                        <h3>一体化程序</h3>
+                        <p>v4 版本合并 Client 和 Server 为一个程序，简化部署和使用流程。</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-bolt"></i>
+                        <h3>快速启动</h3>
+                        <p>第一次配置后，后续启动可自动使用上次配置，大大简化操作流程。</p>
+                    </div>
+                </div>
+
+                <div class="warning-banner">
+                    <h3><i class="fas fa-info-circle"></i> 贡献者须知</h3>
+                    <p>感谢您对 TouchFish 项目的关注和贡献！为避免您的努力付诸东流，请在提交 PR 前务必仔细阅读<strong><a href="https://github.com/2044-space-elevator/TouchFish/blob/main/CONTRIBUTING.md" target="_blank" style="color: var(--primary-color);">贡献者指南</a></strong>，确保您的贡献符合项目规范。感谢您的配合！</p>
+                </div>
+            </section>
+
+            <!-- 下载页面 -->
+            <section id="download-page" class="page">
+                <h1 style="font-size: 2.5rem; margin-bottom: 30px; color: var(--secondary-color);">下载 TouchFish</h1>
+
+                <div class="download-options">
+                    <div class="download-card">
+                        <i class="fas fa-rocket"></i>
+                        <h3>镜像站点</h3>
+                        <p><strong>推荐国内用户使用</strong></p>
+                        <p>下载速度快，网络连接稳定</p>
+                        <ul>
+                            <li>仅提供稳定版本</li>
+                            <li>无法下载 PR 分支和开发中版本</li>
+                        </ul>
+                        <a href="https://mirror.ilovescratch.us.ci/" class="cta-button" target="_blank">
+                            <i class="fas fa-external-link-alt"></i> 访问镜像站
+                        </a>
+                    </div>
+
+                    <div class="download-card">
+                        <i class="fab fa-github"></i>
+                        <h3>GitHub 官方源</h3>
+                        <p>包含所有版本和资源</p>
+                        <ul>
+                            <li>包含所有分支、PR 和最新开发版本</li>
+                            <li>国内访问可能较慢</li>
+                        </ul>
+                        <a href="https://github.com/2044-space-elevator/TouchFish" class="cta-button" target="_blank">
+                            <i class="fab fa-github"></i> 访问 GitHub
+                        </a>
+                    </div>
+                </div>
+
+                <div class="os-requirements">
+                    <h2>系统要求</h2>
+                    <div class="os-cards">
+                        <div class="os-card">
+                            <h3><i class="fab fa-windows"></i> Windows</h3>
+                            <ul>
+                                <li><strong>Windows 7 及以下系统用户</strong>：可能需要安装额外的 DLL 文件</li>
+                                <li>部分 Windows 版本可能不支持 ANSI 转义显示文字，建议使用 Windows 10 及以上系统</li>
+                                <li>如果提示文件写入失败，请以管理员身份重新运行</li>
+                            </ul>
+                        </div>
+
+                        <div class="os-card">
+                            <h3><i class="fab fa-apple"></i> macOS</h3>
+                            <div class="warning-banner" style="margin-bottom: 15px; padding: 15px;">
+                                <p><strong>需要启用 "任何来源" 应用运行权限：</strong></p>
+                                <p>系统设置 → 安全性与隐私 → 安全性 → 允许以下来源的应用程序 → 选择 "任何来源"</p>
+                            </div>
+                        </div>
+
+                        <div class="os-card">
+                            <h3><i class="fab fa-linux"></i> Linux</h3>
+                            <p>无特殊限制，服务端部署<strong>不建议</strong>使用编译后的二进制，更推荐使用源代码。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="versions-section">
+                    <div class="section-header">
+                        <h2>发行版本生态</h2>
+                        <div class="platform-filter">
+                            <label for="showAllPlatforms">显示所有平台</label>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="showAllPlatforms">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="platform-info" id="platformInfo">
+                        <!-- 平台检测信息将通过JavaScript动态填充 -->
+                        <i class="fas fa-info-circle"></i>
+                        <span>正在检测您的操作系统...</span>
+                    </div>
+
+                    <div class="warning-banner" style="margin-bottom: 30px;">
+                        <p><strong>注意：</strong>这里的大部分发行版都暂不支持 v4 版本，如需使用请前往 <a href="https://github.com/2044-space-elevator/TouchFish/releases" target="_blank" style="color: var(--primary-color);">Release 页面</a> 下载旧版本（v3及以前）</p>
+                    </div>
+
+                    <div class="version-list" id="versionList">
+                        <!-- 版本列表将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>TouchFish</h3>
+                    <p>一个现代化的局域网聊天解决方案，专注于简洁、高效和安全。</p>
+                    <div class="social-links">
+                        <a href="https://github.com/2044-space-elevator/TouchFish" target="_blank" title="GitHub">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <a href="https://www.bilibili.com/video/BV1qqSqB4E6x" target="_blank" title="Bilibili">
+                            <i class="fab fa-bilibili"></i>
+                        </a>
+                        <a href="https://mirror.ilovescratch.us.ci/" target="_blank" title="镜像站">
+                            <i class="fas fa-server"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <h3>快速链接</h3>
+                    <ul>
+                        <li><a href="#home" class="footer-nav-link" data-page="home">主页</a></li>
+                        <li><a href="#download" class="footer-nav-link" data-page="download">下载</a></li>
+                        <li><a href="https://github.com/2044-space-elevator/TouchFish/releases" target="_blank">发行版本</a></li>
+                        <li><a href="https://github.com/2044-space-elevator/TouchFish/blob/main/CONTRIBUTING.md" target="_blank">贡献指南</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>资源</h3>
+                    <ul>
+                        <li><a href="https://github.com/2044-space-elevator/TouchFish" target="_blank">GitHub 仓库</a></li>
+                        <li><a href="https://mirror.ilovescratch.us.ci/" target="_blank">镜像站点</a></li>
+                        <li><a href="https://github.com/2044-space-elevator/TouchFish/issues" target="_blank">问题反馈</a></li>
+                        <li><a href="https://github.com/2044-space-elevator/TouchFish/wiki" target="_blank">Wiki 文档</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="copyright">
+                <p>&copy; 2023 TouchFish 项目. 由 2044-space-elevator 团队维护. 保留所有权利.</p>
+                <p style="margin-top: 5px;">本页面是 TouchFish 的非官方介绍网站，所有信息以官方 GitHub 仓库为准。</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 页面切换功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-link, .footer-nav-link');
+            const pages = document.querySelectorAll('.page');
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const navLinksContainer = document.getElementById('navLinks');
+            const goToDownloadBtn = document.getElementById('goToDownload');
+
+            // 初始页面设置
+            const initialPage = window.location.hash.substring(1) || 'home';
+            switchPage(initialPage);
+
+            // 导航链接点击事件
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.getAttribute('data-page');
+
+                    // 更新 URL hash
+                    window.location.hash = pageId;
+
+                    // 切换页面
+                    switchPage(pageId);
+
+                    // 关闭移动端菜单
+                    navLinksContainer.classList.remove('active');
+                });
+            });
+
+            // 立即下载按钮点击事件
+            if (goToDownloadBtn) {
+                goToDownloadBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    window.location.hash = 'download';
+                    switchPage('download');
+                });
+            }
+
+            // 移动端菜单按钮点击事件
+            mobileMenuBtn.addEventListener('click', function() {
+                navLinksContainer.classList.toggle('active');
+            });
+
+            // 切换页面函数
+            function switchPage(pageId) {
+                // 隐藏所有页面
+                pages.forEach(page => {
+                    page.classList.remove('active');
+                });
+
+                // 显示目标页面
+                const targetPage = document.getElementById(`${pageId}-page`);
+                if (targetPage) {
+                    targetPage.classList.add('active');
+                }
+
+                // 更新导航链接状态
+                navLinks.forEach(link => {
+                    if (link.getAttribute('data-page') === pageId) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+
+                // 滚动到顶部
+                window.scrollTo(0, 0);
+            }
+
+            // 监听 hash 变化
+            window.addEventListener('hashchange', function() {
+                const pageId = window.location.hash.substring(1) || 'home';
+                switchPage(pageId);
+            });
+
+            // 初始化发行版生态部分
+            initVersionList();
+        });
+
+        // 发行版数据
+        const versionsData = [
+            {
+                id: 1,
+                name: "LTS",
+                shortName: "TF",
+                author: "@2044-space-elevator, @035966-L3 和其他 LTS 贡献者",
+                githubUrl: "https://github.com/2044-space-elevator/TouchFish",
+                mirrorUrl: "https://mirror.ilovescratch.us.ci/TouchFish/LTS/",
+                supportsV3: true,
+                language: "Python",
+                platforms: [
+                    { name: "Windows", precompiled: true },
+                    { name: "macOS", precompiled: true },
+                    { name: "Linux", precompiled: true }
+                ],
+                features: "根版本，长期支持",
+                supportsV4: true,
+                notes: ""
+            },
+            {
+                id: 2,
+                name: "Astra",
+                shortName: "TFA",
+                author: "@ILoveScratch2",
+                githubUrl: "https://github.com/ILoveScratch2/TouchFish-Astra",
+                mirrorUrl: "https://mirror.ilovescratch.us.ci/TouchFish/Astra/",
+                supportsV3: true,
+                language: "Dart (Flutter)",
+                platforms: [
+                    { name: "Windows", precompiled: true },
+                    { name: "macOS", precompiled: true },
+                    { name: "Linux", precompiled: true },
+                    { name: "Android", precompiled: true },
+                    { name: "iOS", precompiled: false }
+                ],
+                features: "最佳发行版之一，现代化 UI",
+                supportsV4: true,
+                notes: ""
+            },
+            {
+                id: 3,
+                name: "UI Remake",
+                shortName: "TFUR",
+                author: "@pztsdy",
+                githubUrl: "https://github.com/pztsdy/touchfish_ui_remake",
+                mirrorUrl: "https://mirror.ilovescratch.us.ci/TouchFish/UI%20Remake/",
+                supportsV3: true,
+                language: "Node.JS (Electron)",
+                platforms: [
+                    { name: "Windows", precompiled: false },
+                    { name: "macOS", precompiled: false },
+                    { name: "Linux", precompiled: false }
+                ],
+                features: "现代化 UI，Markdown，代码高亮（生命周期已终止）",
+                supportsV4: false,
+                notes: "需要自行编译"
+            },
+            {
+                id: 4,
+                name: "Plus",
+                shortName: "Plus",
+                author: "@ayf2192538031",
+                githubUrl: "https://github.com/2044-space-elevator/TouchFishPlus",
+                mirrorUrl: "https://mirror.ilovescratch.us.ci/TouchFish/Plus%20(%E6%BA%90%E4%BB%A3%E7%A0%81)/",
+                supportsV3: false,
+                language: "Python",
+                platforms: [
+                    { name: "Windows", precompiled: false },
+                    { name: "macOS", precompiled: false },
+                    { name: "Linux", precompiled: false }
+                ],
+                features: "增强功能集",
+                supportsV4: false,
+                notes: "需要自行编译"
+            },
+            {
+                id: 5,
+                name: "Pro",
+                shortName: "Pro",
+                author: "@BoXueDuoCai",
+                githubUrl: "https://github.com/PigeonTechGroup/TouchFishPro",
+                mirrorUrl: "https://mirror.ilovescratch.us.ci/TouchFish/Pro%20(%E6%BA%90%E4%BB%A3%E7%A0%81)/",
+                supportsV3: true,
+                language: "Python",
+                platforms: [
+                    { name: "Windows", precompiled: false },
+                    { name: "macOS", precompiled: false },
+                    { name: "Linux", precompiled: false }
+                ],
+                features: "Markdown，LaTeX，用户高亮",
+                supportsV4: false,
+                notes: "需要自行编译"
+            },
+            {
+                id: 6,
+                name: "Android",
+                shortName: "Android",
+                author: "@pztsdy",
+                githubUrl: "https://github.com/pztsdy/TouchFish-for-mobile",
+                mirrorUrl: "https://mirror.ilovescratch.us.ci/TouchFish/Mobile%20%EF%BC%88%E4%B8%8D%E6%8E%A8%E8%8D%90%EF%BC%89/",
+                supportsV3: true,
+                language: "Kotlin",
+                platforms: [
+                    { name: "Android", precompiled: true }
+                ],
+                features: "移动端（有使用限制）（已停更）",
+                supportsV4: false,
+                notes: "仅限 Android 平台"
+            },
+            {
+                id: 7,
+                name: "More",
+                shortName: "More",
+                author: "@xx2860",
+                githubUrl: "https://gitee.com/xx2870/touchfish_more",
+                mirrorUrl: "https://mirror.ilovescratch.us.ci/TouchFish/More(Lite)/",
+                supportsV3: true,
+                language: "Python",
+                platforms: [
+                    { name: "Windows", precompiled: false },
+                    { name: "macOS", precompiled: false },
+                    { name: "Linux", precompiled: true }
+                ],
+                features: "性能优化，镜像站",
+                supportsV4: null,
+                notes: "不在 GitHub 内，数据可能有差异"
+            }
+        ];
+
+        // 检测用户平台
+        function detectPlatform() {
+            const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+
+            if (/windows|win32|win64/i.test(userAgent)) {
+                return "Windows";
+            } else if (/macintosh|mac os x|macintel/i.test(userAgent)) {
+                return "macOS";
+            } else if (/linux|ubuntu|debian|fedora/i.test(userAgent)) {
+                return "Linux";
+            } else if (/android/i.test(userAgent)) {
+                return "Android";
+            } else if (/ios|iphone|ipad|ipod/i.test(userAgent)) {
+                return "iOS";
+            } else {
+                return "Unknown";
+            }
+        }
+
+        // 检查版本是否支持当前平台
+        function versionSupportsPlatform(version, platform) {
+            return version.platforms.some(p => p.name === platform);
+        }
+
+        // 初始化版本列表
+        function initVersionList() {
+            const versionList = document.getElementById('versionList');
+            const platformInfo = document.getElementById('platformInfo');
+            const showAllPlatforms = document.getElementById('showAllPlatforms');
+
+            // 检测当前平台
+            const currentPlatform = detectPlatform();
+            let platformName = "您的设备";
+
+            switch(currentPlatform) {
+                case "Windows":
+                    platformName = "Windows";
+                    break;
+                case "macOS":
+                    platformName = "macOS";
+                    break;
+                case "Linux":
+                    platformName = "Linux";
+                    break;
+                case "Android":
+                    platformName = "Android";
+                    break;
+                case "iOS":
+                    platformName = "iOS";
+                    break;
+                default:
+                    platformName = "未知平台";
+            }
+
+            // 更新平台信息
+            platformInfo.innerHTML = `
+                <i class="fas fa-info-circle"></i>
+                <span>当前检测到您正在使用 <strong>${platformName}</strong>，以下版本列表已根据您的平台进行筛选。您可以切换"显示所有平台"查看所有发行版。</span>
+            `;
+
+            // 渲染版本列表
+            renderVersionList(currentPlatform, false);
+
+            // 切换显示所有平台
+            showAllPlatforms.addEventListener('change', function() {
+                renderVersionList(currentPlatform, this.checked);
+            });
+        }
+
+        // 渲染版本列表
+        function renderVersionList(currentPlatform, showAll) {
+            const versionList = document.getElementById('versionList');
+            versionList.innerHTML = '';
+
+            // 过滤版本（如果不显示所有平台，则只显示支持当前平台的版本）
+            let filteredVersions = showAll
+                ? versionsData
+                : versionsData.filter(version => versionSupportsPlatform(version, currentPlatform));
+
+            // 如果没有匹配的版本
+            if (filteredVersions.length === 0) {
+                versionList.innerHTML = `
+                    <div class="warning-banner" style="margin-bottom: 0;">
+                        <p><i class="fas fa-exclamation-circle"></i> 当前平台（${currentPlatform}）没有可用的发行版。请切换"显示所有平台"查看所有可用版本。</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // 生成版本列表
+            filteredVersions.forEach(version => {
+                const versionItem = document.createElement('div');
+                versionItem.className = 'version-item';
+                versionItem.id = `version-${version.id}`;
+
+                // 支持状态标签
+                let supportLabel = '';
+                if (version.supportsV4 === true) {
+                    supportLabel = '<span class="version-support supported">✅ 支持 v4</span>';
+                } else if (version.supportsV4 === false) {
+                    supportLabel = '<span class="version-support not-supported">❌ 不支持 v4</span>';
+                } else {
+                    supportLabel = '<span class="version-support unknown">❓ 未知</span>';
+                }
+
+                // 下载按钮
+                const downloadBtnText = version.platforms.some(p => p.precompiled) ? '下载' : '查看';
+                const downloadBtnClass = version.platforms.some(p => p.precompiled) ? '' : 'secondary';
+
+                versionItem.innerHTML = `
+                    <div class="version-item-header">
+                        <div class="version-main-info">
+                            <div>
+                                <div class="version-name">${version.name} (${version.shortName})</div>
+                                <div class="version-author">${version.author}</div>
+                            </div>
+                            ${supportLabel}
+                        </div>
+                        <div class="version-actions">
+                            <a href="${version.githubUrl}" class="download-link ${downloadBtnClass}" target="_blank">
+                                <i class="fas fa-download"></i> ${downloadBtnText}
+                            </a>
+                            <i class="fas fa-chevron-down expand-icon"></i>
+                        </div>
+                    </div>
+                    <div class="version-details">
+                        <div class="details-grid">
+                            <div class="detail-item">
+                                <div class="detail-label">简称</div>
+                                <div class="detail-value">${version.shortName}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">主要作者</div>
+                                <div class="detail-value">${version.author}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">支持 v1-3</div>
+                                <div class="detail-value">${version.supportsV3 ? '✅ 支持' : '❌ 不支持'}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">编程语言</div>
+                                <div class="detail-value">${version.language}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">支持 v4</div>
+                                <div class="detail-value">${version.supportsV4 === true ? '✅ 支持' : version.supportsV4 === false ? '❌ 不支持' : '❓ 未知'}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">平台支持</div>
+                                <div class="platform-tags">
+                                    ${version.platforms.map(platform =>
+                                        `<span class="platform-tag ${!platform.precompiled ? 'requires-compile' : ''}">${platform.name}${!platform.precompiled ? '*' : ''}</span>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">特色功能</div>
+                                <div class="detail-value">${version.features}</div>
+                            </div>
+                            ${version.notes ? `
+                            <div class="detail-item">
+                                <div class="detail-label">备注</div>
+                                <div class="detail-value">${version.notes}</div>
+                            </div>` : ''}
+                        </div>
+
+                        <div class="download-links">
+                            <a href="${version.githubUrl}" class="download-link" target="_blank">
+                                <i class="fab fa-github"></i> GitHub 仓库
+                            </a>
+                            ${version.mirrorUrl ? `
+                            <a href="${version.mirrorUrl}" class="download-link secondary" target="_blank">
+                                <i class="fas fa-server"></i> 镜像站
+                            </a>` : ''}
+                        </div>
+                    </div>
+                `;
+
+                versionList.appendChild(versionItem);
+
+                // 添加展开/收起功能
+                const header = versionItem.querySelector('.version-item-header');
+                const details = versionItem.querySelector('.version-details');
+                const expandIcon = versionItem.querySelector('.expand-icon');
+
+                header.addEventListener('click', function() {
+                    const isActive = details.classList.contains('active');
+
+                    // 关闭所有其他展开项
+                    document.querySelectorAll('.version-details.active').forEach(item => {
+                        if (item !== details) {
+                            item.classList.remove('active');
+                            item.previousElementSibling.classList.remove('active');
+                            item.previousElementSibling.querySelector('.expand-icon').style.transform = 'rotate(0deg)';
+                        }
+                    });
+
+                    // 切换当前项
+                    details.classList.toggle('active');
+                    header.classList.toggle('active');
+
+                    if (details.classList.contains('active')) {
+                        expandIcon.style.transform = 'rotate(180deg)';
+                    } else {
+                        expandIcon.style.transform = 'rotate(0deg)';
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+</html>
+
